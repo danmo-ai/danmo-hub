@@ -18,9 +18,34 @@ TLS_CERT_FILE=./cert.pem TLS_KEY_FILE=./key.pem HUB_ADDR=:8443 go run ./cmd/hub
 
 ## Run (Let's Encrypt)
 
+Production domain defaults to **hub.danmo.work**. Free certs are issued and
+**renewed automatically** by the Hub process (`autocert` ACME HTTP-01 on `:80`)
+— no certbot cron.
+
 ```bash
-ACME_DOMAIN=hub.example.com ACME_EMAIL=ops@example.com HUB_ADDR=:443 go run ./cmd/hub
+ACME_DOMAIN=hub.danmo.work ACME_EMAIL=ops@danmo.work \
+  ACME_CACHE_DIR=./acme-cache HUB_ADDR=:443 go run ./cmd/hub
 ```
+
+DNS `A`/`AAAA` for `hub.danmo.work` must point at the host; open TCP **80** and **443**.
+
+## Linux release package
+
+GitHub Actions builds `linux/amd64` + `linux/arm64` tarballs on tag `v*` (or
+manual `workflow_dispatch`). Each package includes the binary, systemd unit,
+env preset for `hub.danmo.work`, and `install.sh`.
+
+```bash
+# local pack
+make pack-linux
+
+# on server
+tar -xzf danmo-hub-v*-linux-amd64.tar.gz
+cd danmo-hub-v*-linux-amd64
+sudo ./install.sh
+```
+
+Artifacts: [GitHub Releases](https://github.com/danmo-ai/danmo-hub/releases).
 
 ## Pairing
 

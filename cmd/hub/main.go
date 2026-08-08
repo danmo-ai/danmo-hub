@@ -1,6 +1,8 @@
 package main
 
 import (
+	"flag"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -12,10 +14,18 @@ import (
 	"github.com/danmo-ai/danmo-hub/internal/gateway"
 	"github.com/danmo-ai/danmo-hub/internal/store"
 	"github.com/danmo-ai/danmo-hub/internal/tlsutil"
+	"github.com/danmo-ai/danmo-hub/internal/version"
 	"github.com/danmo-ai/danmo-hub/web"
 )
 
 func main() {
+	showVersion := flag.Bool("version", false, "print version and exit")
+	flag.Parse()
+	if *showVersion {
+		fmt.Println(version.String())
+		return
+	}
+
 	addr := envOr("HUB_ADDR", ":8443")
 	dbPath := envOr("HUB_DB", filepath.Join(os.TempDir(), "danmo-hub.db"))
 
@@ -47,8 +57,10 @@ func main() {
 	mode := "tls"
 	if os.Getenv("HUB_DEV_HTTP") == "1" {
 		mode = "dev-http"
+	} else if strings.TrimSpace(os.Getenv("ACME_DOMAIN")) != "" {
+		mode = "acme-tls"
 	}
-	log.Printf("danmo-hub listening on %s (%s) db=%s", addr, mode, dbPath)
+	log.Printf("danmo-hub %s listening on %s (%s) db=%s", version.String(), addr, mode, dbPath)
 	if err := tlsutil.ListenAndServe(addr, mux); err != nil {
 		log.Fatal(err)
 	}

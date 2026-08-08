@@ -4,5 +4,6 @@
 acme-cache/
 cert.pem
 key.pem
+dist/
 web/frontend/node_modules/
 web/frontend/dist/

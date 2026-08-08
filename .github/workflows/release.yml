@@ -1,0 +1,162 @@
+name: Release Linux packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version without v prefix (e.g. 0.1.0). Required for manual publish.
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  GO_VERSION: '1.26.2'
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: go.sum
+
+      - name: Test
+        run: go test ./...
+
+  pack:
+    name: Pack linux/${{ matrix.goarch }}
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goarch: amd64
+          - goarch: arm64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: go.sum
+
+      - name: Resolve version
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            V="${GITHUB_REF_NAME#v}"
+          else
+            V="${{ inputs.version }}"
+          fi
+          if [[ -z "$V" ]]; then
+            echo "version is required" >&2
+            exit 1
+          fi
+          echo "RELEASE_VERSION=$V" >> "$GITHUB_ENV"
+
+      - name: Build package
+        env:
+          GOOS: linux
+          GOARCH: ${{ matrix.goarch }}
+          VERSION: ${{ env.RELEASE_VERSION }}
+        run: |
+          chmod +x scripts/pack_linux.sh deploy/install.sh
+          ./scripts/pack_linux.sh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: danmo-hub-linux-${{ matrix.goarch }}
+          path: |
+            dist/danmo-hub-v${{ env.RELEASE_VERSION }}-linux-${{ matrix.goarch }}.tar.gz
+            dist/danmo-hub-v${{ env.RELEASE_VERSION }}-linux-${{ matrix.goarch }}.tar.gz.sha256
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: pack
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version / tag
+        id: meta
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="$GITHUB_REF_NAME"
+            V="${TAG#v}"
+            CREATE_TAG=false
+          else
+            V="${{ inputs.version }}"
+            TAG="v${V}"
+            CREATE_TAG=true
+          fi
+          if [[ -z "$V" ]]; then
+            echo "version is required" >&2
+            exit 1
+          fi
+          echo "create_tag=$CREATE_TAG" >> "$GITHUB_OUTPUT"
+          echo "RELEASE_VERSION=$V" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v6
+        with:
+          path: dist
+          pattern: danmo-hub-linux-*
+          merge-multiple: true
+
+      - name: Create tag (workflow_dispatch)
+        if: steps.meta.outputs.create_tag == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git rev-parse "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "tag $RELEASE_TAG already exists"
+          else
+            git tag -a "$RELEASE_TAG" -m "danmo-hub $RELEASE_TAG"
+            git push origin "$RELEASE_TAG"
+          fi
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: danmo-hub ${{ env.RELEASE_TAG }}
+          generate_release_notes: true
+          body: |
+            ## Linux packages
+
+            Domain default: **hub.danmo.work**
+            TLS: Let's Encrypt via in-process ACME (`ACME_DOMAIN`) — auto issue & renew (ports **80** + **443**).
+
+            ```bash
+            tar -xzf danmo-hub-v${{ env.RELEASE_VERSION }}-linux-amd64.tar.gz
+            cd danmo-hub-v${{ env.RELEASE_VERSION }}-linux-amd64
+            sudo ./install.sh
+            ```
+
+            Point DNS `hub.danmo.work` at the host before first HTTPS request.
+          files: |
+            dist/*.tar.gz
+            dist/*.sha256
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
