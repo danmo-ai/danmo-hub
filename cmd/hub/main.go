@@ -12,6 +12,7 @@ import (
 	"github.com/danmo-ai/danmo-hub/internal/gateway"
 	"github.com/danmo-ai/danmo-hub/internal/store"
 	"github.com/danmo-ai/danmo-hub/internal/tlsutil"
+	"github.com/danmo-ai/danmo-hub/web"
 )
 
 func main() {
@@ -40,6 +41,8 @@ func main() {
 		_, _ = w.Write([]byte("ok"))
 	})
 	mux.Handle("/api/", gw)
+	// Built-in mobile web (Android / iOS browsers). Keep after API routes.
+	mux.Handle("/", web.Handler())
 
 	mode := "tls"
 	if os.Getenv("HUB_DEV_HTTP") == "1" {

@@ -1,0 +1,35 @@
+#app {
+  min-height: 100dvh;
+}
+
+.hub-pair-form {
+  display: grid;
+  gap: var(--dq-mobile-gap, 12px);
+}
+
+.hub-pair-form label {
+  font-size: var(--dq-font-size-caption, 12px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dq-label-secondary);
+}
+
+.hub-pair-form .dq-input {
+  text-align: center;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.hub-session-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.hub-meta {
+  margin: 4px 0 0;
+  color: var(--dq-label-secondary);
+  font-size: var(--dq-font-size-caption, 12px);
+}

@@ -17,6 +17,10 @@ type Gateway struct {
 func (g *Gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	token := bearer(r.Header.Get("Authorization"))
 	if token == "" {
+		// EventSource cannot set Authorization; mobile web may use query token.
+		token = strings.TrimSpace(r.URL.Query().Get("access_token"))
+	}
+	if token == "" {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 		return
 	}
@@ -37,6 +41,10 @@ func (g *Gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	outReq.URL.Scheme = "http"
 	outReq.URL.Host = "loopback"
 	outReq.Header.Del("Authorization")
+	if q := outReq.URL.Query(); q.Has("access_token") {
+		q.Del("access_token")
+		outReq.URL.RawQuery = q.Encode()
+	}
 
 	resp, err := sess.RoundTrip(r.Context(), outReq)
 	if err != nil {

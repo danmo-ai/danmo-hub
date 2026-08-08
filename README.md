@@ -30,3 +30,29 @@ ACME_DOMAIN=hub.example.com ACME_EMAIL=ops@example.com HUB_ADDR=:443 go run ./cm
 4. `Authorization: Bearer <token>` on `/api/v1/*` is reverse-proxied to the PC.
 
 Offline PC ⇒ `503 {"error":"device_offline"}`.
+
+## Mobile web (built-in)
+
+Hub serves a phone-friendly Vue client at `/` (same origin as the APIs), built with **dq-ui** (`@danqing/dq-ui` / tokens / shell). Works in Android Chrome and iOS Safari — no App Store install.
+
+1. On the PC: Settings → Danmo Hub → generate a pairing code.
+2. On the phone browser: open `https://<hub-host>/` (or `http://…` in `HUB_DEV_HTTP=1`).
+3. Enter the pairing code → Hub stores a device-scoped token in `localStorage`.
+4. Browse sessions, send turns, subscribe to the same SSE event stream (approvals / ask_user included).
+
+SSE also accepts `?access_token=` for clients that cannot set `Authorization` (e.g. `EventSource`).
+
+### Rebuild the web UI
+
+Requires sibling checkout `../dq-ui` (built). Then:
+
+```bash
+make web          # npm install + vite build → web/static (go:embed)
+HUB_DEV_HTTP=1 HUB_ADDR=:8443 go run ./cmd/hub
+```
+
+Dev (hot reload, proxies Hub on `:8443`):
+
+```bash
+cd web/frontend && npm run dev
+```
