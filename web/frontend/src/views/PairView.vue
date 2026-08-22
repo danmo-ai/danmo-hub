@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import InstallHint from '@/components/InstallHint.vue'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -14,7 +15,7 @@ async function onSubmit() {
   loading.value = true
   try {
     await auth.pair(code.value)
-    await router.replace({ name: 'sessions' })
+    await router.replace({ name: 'projects' })
   } catch (e) {
     error.value = e instanceof Error ? e.message : '配对失败'
   } finally {
@@ -31,6 +32,8 @@ async function onSubmit() {
         在手机浏览器打开 Hub，输入 PC 上的配对码，远程共享同一会话事件流。
       </p>
     </div>
+
+    <InstallHint />
 
     <form class="hub-pair-form" @submit.prevent="onSubmit">
       <label for="pair-code">配对码</label>

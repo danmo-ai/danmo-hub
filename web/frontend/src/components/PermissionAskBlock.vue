@@ -1,0 +1,180 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import {
+  approvalAllowsSession,
+  approvalReasonLabel,
+  approvalSessionButtonLabel,
+} from '@/lib/streamTimeline'
+
+const props = defineProps<{
+  payload: Record<string, unknown>
+  decided: boolean
+  deciding?: boolean
+  showActions?: boolean
+}>()
+
+const emit = defineEmits<{
+  decide: [payload: { decision: 'allow' | 'deny'; scope: 'once' | 'session' }]
+}>()
+
+const reasonLabel = computed(() => approvalReasonLabel(props.payload))
+const toolName = computed(() => String(props.payload.tool ?? props.payload.name ?? '未知工具'))
+const description = computed(() => String(props.payload.description ?? ''))
+const allowsSession = computed(() => approvalAllowsSession(props.payload))
+const sessionButtonLabel = computed(() => approvalSessionButtonLabel(props.payload))
+const pending = computed(() => Boolean(props.showActions) && !props.decided)
+</script>
+
+<template>
+  <div
+    v-if="decided && !pending"
+    class="permission-ask permission-ask--settled"
+    :title="`${reasonLabel}: ${toolName}`"
+  >
+    <span class="permission-ask__settled-dot" aria-hidden="true" />
+    <span class="permission-ask__settled-text">已处理 · {{ reasonLabel }}</span>
+  </div>
+
+  <div v-else class="permission-ask" :class="{ 'is-pending': pending }">
+    <div class="permission-ask__main">
+      <svg
+        class="permission-ask__icon"
+        viewBox="0 0 24 24"
+        width="15"
+        height="15"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </svg>
+      <div class="permission-ask__text">
+        <span class="permission-ask__badge">需处理</span>
+        <span>
+          <strong>{{ reasonLabel }}</strong>：
+          <strong>{{ toolName }}</strong>
+          <template v-if="description"> — {{ description }}</template>
+        </span>
+      </div>
+    </div>
+
+    <div v-if="pending" class="permission-ask__actions">
+      <DqButton
+        type="primary"
+        size="sm"
+        :disabled="deciding"
+        @click="emit('decide', { decision: 'allow', scope: 'once' })"
+      >
+        允许一次
+      </DqButton>
+      <DqButton
+        v-if="allowsSession"
+        size="sm"
+        :disabled="deciding"
+        @click="emit('decide', { decision: 'allow', scope: 'session' })"
+      >
+        {{ sessionButtonLabel }}
+      </DqButton>
+      <DqButton size="sm" :disabled="deciding" @click="emit('decide', { decision: 'deny', scope: 'once' })">
+        拒绝
+      </DqButton>
+    </div>
+    <p v-else-if="!decided" class="permission-ask__hint">请在下方待处理中完成</p>
+  </div>
+</template>
+
+<style scoped>
+.permission-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--dq-label-primary) 12%, transparent);
+  background: color-mix(in srgb, var(--dq-label-primary) 3%, transparent);
+  color: var(--dq-label-primary);
+  font-size: var(--dq-font-size-body);
+}
+
+.permission-ask.is-pending {
+  border-color: color-mix(in srgb, var(--dq-warning, #d97706) 35%, transparent);
+  background: color-mix(in srgb, var(--dq-warning, #d97706) 6%, transparent);
+}
+
+.permission-ask__main {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.permission-ask__icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--dq-warning, #d97706);
+  opacity: 0.85;
+}
+
+.permission-ask__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  line-height: 1.45;
+}
+
+.permission-ask__badge {
+  display: inline-flex;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: var(--dq-font-size-caption);
+  font-weight: 600;
+  color: var(--dq-warning, #d97706);
+  background: color-mix(in srgb, var(--dq-warning, #d97706) 14%, transparent);
+}
+
+.permission-ask__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+}
+
+.permission-ask__hint {
+  margin: 0;
+  width: 100%;
+  font-size: var(--dq-font-size-footnote, 11px);
+  color: var(--dq-label-tertiary);
+}
+
+.permission-ask--settled {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 22px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--dq-label-secondary);
+  font-size: var(--dq-font-size-caption);
+}
+
+.permission-ask__settled-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--dq-label-tertiary);
+}
+
+.permission-ask__settled-text {
+  color: var(--dq-label-secondary);
+}
+</style>

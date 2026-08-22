@@ -2,6 +2,11 @@
   min-height: 100dvh;
 }
 
+/* Full-bleed on phones — override dq-mobile 480px cap */
+html.dq-mobile {
+  --dq-mobile-page-max: 100%;
+}
+
 .hub-pair-form {
   display: grid;
   gap: var(--dq-mobile-gap, 12px);
@@ -32,4 +37,73 @@
   margin: 4px 0 0;
   color: var(--dq-label-secondary);
   font-size: var(--dq-font-size-caption, 12px);
+}
+
+.hub-tile-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+}
+
+.hub-tile-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--dq-label-secondary);
+}
+
+.hub-tile-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.hub-install {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--dq-fill-secondary, rgba(0, 0, 0, 0.04));
+  color: var(--dq-label-primary);
+}
+
+.hub-install__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.hub-install__title {
+  margin: 0;
+  font-size: var(--dq-font-size-body, 15px);
+  font-weight: 600;
+}
+
+.hub-install__desc {
+  margin: 4px 0 0;
+  font-size: var(--dq-font-size-caption, 12px);
+  color: var(--dq-label-secondary);
+  line-height: 1.4;
+}
+
+.hub-install__inline-icon {
+  display: inline-block;
+  vertical-align: -2px;
+}
+
+.hub-install__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: none;
+}
+
+.hub-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }

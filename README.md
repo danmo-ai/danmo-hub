@@ -58,12 +58,12 @@ Offline PC ⇒ `503 {"error":"device_offline"}`.
 
 ## Mobile web (built-in)
 
-Hub serves a phone-friendly Vue client at `/` (same origin as the APIs), built with **dq-ui** (`@danqing/dq-ui` / tokens / shell). Works in Android Chrome and iOS Safari — no App Store install.
+Hub serves a phone-friendly Vue client at `/` (same origin as the APIs), built with **dq-ui** (`@danqing/dq-ui` / tokens / shell). Works in Android Chrome and iOS Safari — no App Store install. Supports **Add to Home Screen** (PWA manifest + service worker).
 
 1. On the PC: Settings → Danmo Hub → generate a pairing code.
 2. On the phone browser: open `https://<hub-host>/` (or `http://…` in `HUB_DEV_HTTP=1`).
 3. Enter the pairing code → Hub stores a device-scoped token in `localStorage`.
-4. Browse sessions, send turns, subscribe to the same SSE event stream (approvals / ask_user included).
+4. Pick a **project**, then a **session** → browse turns, send messages, approve / answer prompts.
 
 SSE also accepts `?access_token=` for clients that cannot set `Authorization` (e.g. `EventSource`).
 

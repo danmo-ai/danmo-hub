@@ -16,6 +16,14 @@ import './styles/hub.css'
 
 document.documentElement.classList.add('dq-mac-light', 'dq-mobile')
 
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register('/sw.js').catch(() => {
+      /* ignore offline/register failures */
+    })
+  })
+}
+
 const app = createApp(App)
 // Linked dq-ui may resolve a second Vue types copy; runtime is deduped via Vite alias.
 registerDqIcons(app as never)

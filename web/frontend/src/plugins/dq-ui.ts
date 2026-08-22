@@ -14,6 +14,7 @@ import {
   DqSurfaceCard,
   DqTag,
   DqText,
+  DqToolCard,
 } from '@danqing/dq-shell'
 
 const DQ_COMPONENTS = {
@@ -30,6 +31,7 @@ const DQ_COMPONENTS = {
   DqSurfaceCard,
   DqTag,
   DqText,
+  DqToolCard,
 } as const
 
 export function installDanQingUi(app: App) {
