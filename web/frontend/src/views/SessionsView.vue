@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { ArrowLeft, Unplug } from '@danqing/dq-shell'
 import { useAuthStore } from '@/stores/auth'
 import { useProjectsStore } from '@/stores/projects'
-import { useSessionsStore } from '@/stores/sessions'
+import { sessionDisplayTitle, useSessionsStore } from '@/stores/sessions'
 import InstallHint from '@/components/InstallHint.vue'
 
 const props = defineProps<{ projectId: string }>()
@@ -81,8 +81,8 @@ function open(id: string) {
         class="dq-list-tile dq-hoverable dq-pressable"
         @click="open(s.id)"
       >
-        <span class="dq-list-tile__title">{{ s.title || s.id }}</span>
-        <span class="dq-list-tile__meta">{{ s.status || 'idle' }} · {{ s.id }}</span>
+        <span class="dq-list-tile__title">{{ sessionDisplayTitle(s) }}</span>
+        <span class="dq-list-tile__meta">{{ s.status || 'idle' }}</span>
       </button>
     </div>
   </section>

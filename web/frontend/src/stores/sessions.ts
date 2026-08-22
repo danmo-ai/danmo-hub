@@ -12,8 +12,16 @@ import {
 export interface Session {
   id: string
   title?: string
+  content?: string
   status?: string
   projectId?: string
+}
+
+/** Same display rule as DanQing-Teams LeftRail / ActiveSessionsBar. */
+export function sessionDisplayTitle(s: Pick<Session, 'id' | 'title' | 'content'>, max = 40): string {
+  const text = (s.title ?? s.content ?? '').trim()
+  if (!text) return '未命名任务'
+  return text.length > max ? text.slice(0, max) : text
 }
 
 export type { StreamEvent, TimelineItem }

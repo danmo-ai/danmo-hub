@@ -18,22 +18,63 @@ TLS_CERT_FILE=./cert.pem TLS_KEY_FILE=./key.pem HUB_ADDR=:8443 go run ./cmd/hub
 
 ## Run (Let's Encrypt)
 
-Production domain defaults to **hub.danmo.work**. Free certs are issued and
-**renewed automatically** by the Hub process (`autocert` ACME HTTP-01 on `:80`)
-— no certbot cron.
+Free certs are issued and **renewed automatically** by the Hub process
+(`autocert` ACME HTTP-01 on `:80`) — no certbot cron.
+
+Official default domain is **hub.danmo.work**. For your own domain, set
+`ACME_DOMAIN` (see [Custom domain](#custom-domain)).
 
 ```bash
 ACME_DOMAIN=hub.danmo.work ACME_EMAIL=ops@danmo.work \
   ACME_CACHE_DIR=./acme-cache HUB_ADDR=:443 go run ./cmd/hub
 ```
 
-DNS `A`/`AAAA` for `hub.danmo.work` must point at the host; open TCP **80** and **443**.
+DNS `A`/`AAAA` must point at the host; open TCP **80** and **443**.
+
+## Custom domain
+
+Self-host with any domain you control (e.g. `hub.example.com`):
+
+1. **DNS** — create `A` (and optional `AAAA`) for your hostname → server public IP. Wait until it resolves.
+2. **Firewall / security group** — allow inbound TCP **80** (ACME HTTP-01) and **443** (HTTPS / WSS). Nothing else should bind those ports (no nginx/caddy in front unless it terminates TLS itself — then use `TLS_CERT_FILE` / `TLS_KEY_FILE` instead of ACME).
+3. **Install** the Linux package, then edit env **before** or after first start:
+
+```bash
+sudo nano /etc/danmo-hub/danmo-hub.env
+```
+
+```bash
+HUB_ADDR=:443
+HUB_DB=/var/lib/danmo-hub/hub.db
+
+# Your hostname (required for autocert)
+ACME_DOMAIN=hub.example.com
+# Contact email for Let's Encrypt expiry notices
+ACME_EMAIL=you@example.com
+ACME_CACHE_DIR=/var/lib/danmo-hub/acme-cache
+```
+
+4. Restart and verify:
+
+```bash
+sudo systemctl restart danmo-hub
+sudo journalctl -u danmo-hub -f
+curl -fsS https://hub.example.com/healthz
+```
+
+Notes:
+
+- Cert is issued on the **first HTTPS request** to that hostname; cache lives under `ACME_CACHE_DIR` and renews in-process.
+- `ACME_DOMAIN` may be a comma-separated list (e.g. `hub.example.com,www.hub.example.com`) if you need aliases on the same cert.
+- Changing `ACME_DOMAIN` later: update DNS + env, clear or keep the old cache dir (new name gets a new cert), then restart.
+- `install.sh` **keeps** an existing `/etc/danmo-hub/danmo-hub.env` on upgrade — your custom domain is preserved.
+- PC connector and phone should use `wss://` / `https://` with the **same** hostname.
 
 ## Linux release package
 
 GitHub Actions builds `linux/amd64` + `linux/arm64` tarballs on tag `v*` (or
 manual `workflow_dispatch`). Each package includes the binary, systemd unit,
-env preset for `hub.danmo.work`, and `install.sh`.
+env preset, and `install.sh`.
 
 ```bash
 # local pack
@@ -43,6 +84,8 @@ make pack-linux
 tar -xzf danmo-hub-v*-linux-amd64.tar.gz
 cd danmo-hub-v*-linux-amd64
 sudo ./install.sh
+# then edit /etc/danmo-hub/danmo-hub.env for your ACME_DOMAIN / ACME_EMAIL
+sudo systemctl restart danmo-hub
 ```
 
 Artifacts: [GitHub Releases](https://github.com/danmo-ai/danmo-hub/releases).

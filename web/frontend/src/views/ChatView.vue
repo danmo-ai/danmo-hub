@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowLeft, Send } from '@danqing/dq-shell'
 import ThinkingBlock from '@/components/ThinkingBlock.vue'
@@ -7,7 +7,7 @@ import PermissionAskBlock from '@/components/PermissionAskBlock.vue'
 import ToolGroupBlock from '@/components/ToolGroupBlock.vue'
 import PendingDecisions from '@/components/PendingDecisions.vue'
 import { useProjectsStore } from '@/stores/projects'
-import { useSessionsStore } from '@/stores/sessions'
+import { sessionDisplayTitle, useSessionsStore } from '@/stores/sessions'
 
 const props = defineProps<{ id: string }>()
 const sessions = useSessionsStore()
@@ -17,6 +17,10 @@ const draft = ref('')
 const askDrafts = ref<Record<string, string>>({})
 const scroller = ref<HTMLElement | null>(null)
 const expandedThinking = ref(new Set<number>())
+
+const chatTitle = computed(() =>
+  sessions.current ? sessionDisplayTitle(sessions.current, 36) : props.id,
+)
 
 async function boot() {
   try {
@@ -111,7 +115,7 @@ async function onResolve(id: string, answer: string) {
 <template>
   <section class="dq-mobile-page dq-mobile-page--flush">
     <DqAppBar
-      :title="sessions.current?.title || props.id"
+      :title="chatTitle"
       :subtitle="sessions.offline ? 'PC 离线' : '已连接 · 事件流'"
     >
       <template #leading>

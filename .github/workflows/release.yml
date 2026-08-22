@@ -145,8 +145,8 @@ jobs:
           body: |
             ## Linux packages
 
-            Domain default: **hub.danmo.work**
             TLS: Let's Encrypt via in-process ACME (`ACME_DOMAIN`) — auto issue & renew (ports **80** + **443**).
+            Default env: `hub.danmo.work` — set your own hostname in `/etc/danmo-hub/danmo-hub.env`.
 
             ```bash
             tar -xzf danmo-hub-v${{ env.RELEASE_VERSION }}-linux-amd64.tar.gz
@@ -154,7 +154,28 @@ jobs:
             sudo ./install.sh
             ```
 
-            Point DNS `hub.danmo.work` at the host before first HTTPS request.
+            ### Custom domain
+
+            1. Point DNS `A`/`AAAA` for your hostname at the server
+            2. Open TCP **80** + **443**
+            3. Edit env and restart:
+
+            ```bash
+            sudo nano /etc/danmo-hub/danmo-hub.env
+            # ACME_DOMAIN=hub.example.com
+            # ACME_EMAIL=you@example.com
+            sudo systemctl restart danmo-hub
+            curl -fsS https://hub.example.com/healthz
+            ```
+
+            Existing env is kept on upgrade. See README **Custom domain** for details.
+
+            ### Changelog highlights
+
+            - Custom-domain deploy docs (README + package README + this note)
+            - Session titles match PC (`title` / first-message `content`, not raw `session-…` ids)
+            - Mobile: project picker, PWA add-to-home-screen, full-width layout
+            - Stream UI: approvals with once/session scope, tool groups, collapsible thinking
           files: |
             dist/*.tar.gz
             dist/*.sha256

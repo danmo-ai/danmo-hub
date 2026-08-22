@@ -47,8 +47,9 @@ echo "  binary : /usr/local/bin/danmo-hub ($(/usr/local/bin/danmo-hub -version))
 echo "  config : /etc/danmo-hub/danmo-hub.env"
 echo "  unit   : danmo-hub.service"
 echo
-echo "DNS: point hub.danmo.work A/AAAA to this host."
+echo "DNS: point your ACME_DOMAIN A/AAAA to this host (default hub.danmo.work)."
 echo "Ports: open TCP 80 (ACME) and 443 (HTTPS/WSS)."
-echo "TLS: Let's Encrypt cert for hub.danmo.work is issued/renewed automatically by the process."
+echo "TLS: Let's Encrypt cert is issued/renewed automatically by the process."
+echo "Custom domain: edit /etc/danmo-hub/danmo-hub.env (ACME_DOMAIN / ACME_EMAIL), then restart."
 echo
 systemctl --no-pager --full status danmo-hub.service || true

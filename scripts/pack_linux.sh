@@ -35,8 +35,9 @@ chmod +x "$STAGE/bin/danmo-hub" "$STAGE/install.sh"
 cat >"$STAGE/README.md" <<EOF
 # Danmo Hub ${VERSION} (${GOOS}/${GOARCH})
 
-Production package for **hub.danmo.work** with free Let's Encrypt TLS
-(auto issue + renew via in-process ACME; no certbot).
+Production package with free Let's Encrypt TLS (auto issue + renew via
+in-process ACME; no certbot). Default env uses \`hub.danmo.work\` — change
+\`ACME_DOMAIN\` for your own hostname.
 
 ## Install
 
@@ -48,17 +49,22 @@ cd ${NAME}
 sudo ./install.sh
 \`\`\`
 
-## Prerequisites
+## Custom domain
 
-1. DNS \`A\`/\`AAAA\` for \`hub.danmo.work\` → this host
+1. DNS \`A\`/\`AAAA\` for **your hostname** → this host
 2. TCP **80** (ACME HTTP-01) and **443** (HTTPS / WSS) open
-3. Edit \`/etc/danmo-hub/danmo-hub.env\` if you need a different \`ACME_EMAIL\`
+3. Edit \`/etc/danmo-hub/danmo-hub.env\`:
 
-## TLS renewal
+\`\`\`bash
+ACME_DOMAIN=hub.example.com
+ACME_EMAIL=you@example.com
+\`\`\`
 
-\`ACME_DOMAIN=hub.danmo.work\` enables \`golang.org/x/crypto/acme/autocert\`.
-Certificates live under \`/var/lib/danmo-hub/acme-cache\` and renew
-automatically while the service runs.
+4. \`sudo systemctl restart danmo-hub\`
+5. \`curl -fsS https://hub.example.com/healthz\`
+
+\`install.sh\` keeps an existing env file on upgrade. Certificates live under
+\`/var/lib/danmo-hub/acme-cache\` and renew automatically while the service runs.
 
 ## Ops
 
@@ -66,6 +72,7 @@ automatically while the service runs.
 sudo systemctl status danmo-hub
 sudo journalctl -u danmo-hub -f
 /usr/local/bin/danmo-hub -version
+# replace with your ACME_DOMAIN:
 curl -fsS https://hub.danmo.work/healthz
 \`\`\`
 EOF
