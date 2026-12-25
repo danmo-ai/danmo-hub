@@ -2,6 +2,8 @@
 
 TLS reverse-tunnel hub for Danmo Work: PC connectors dial out over WSS; mobile/API clients reach the PC local API through HTTPS.
 
+The native iPhone client lives in [danmo-work](https://github.com/danmo-ai/danmo-work) under `ios/`. `scripts/fakeconnector` is the test connector used by that client's contract script.
+
 See [proto/tunnel/v1.md](proto/tunnel/v1.md) for the wire protocol (same as `danmo-work/docs/remote/tunnel-v1.md`).
 
 ## Run (dev plaintext)
@@ -98,10 +100,6 @@ Artifacts: [GitHub Releases](https://github.com/danmo-ai/danmo-hub/releases).
 4. `Authorization: Bearer <token>` on `/api/v1/*` is reverse-proxied to the PC.
 
 Offline PC ⇒ `503 {"error":"device_offline"}`.
-
-## iOS
-
-Native iPhone app: [`ios/README.md`](ios/README.md). It pairs with this Hub and drives the same PC session API as the mobile web client.
 
 ## Mobile web (built-in)
 
