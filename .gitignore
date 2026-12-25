@@ -7,3 +7,5 @@ key.pem
 dist/
 web/frontend/node_modules/
 web/frontend/dist/
+ios/.build/
+ios/.swiftpm/

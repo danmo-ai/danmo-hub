@@ -99,6 +99,10 @@ Artifacts: [GitHub Releases](https://github.com/danmo-ai/danmo-hub/releases).
 
 Offline PC ⇒ `503 {"error":"device_offline"}`.
 
+## iOS
+
+Native iPhone app: [`ios/README.md`](ios/README.md). It pairs with this Hub and drives the same PC session API as the mobile web client.
+
 ## Mobile web (built-in)
 
 Hub serves a phone-friendly Vue client at `/` (same origin as the APIs), built with **dq-ui** (`@danqing/dq-ui` / tokens / shell). Works in Android Chrome and iOS Safari — no App Store install. Supports **Add to Home Screen** (PWA manifest + service worker).
