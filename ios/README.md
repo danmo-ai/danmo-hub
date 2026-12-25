@@ -17,6 +17,12 @@ open ios/Danmo.xcodeproj
 
 Default Hub is `https://hub.danmo.work`. For a local Hub, enter `http://127.0.0.1:8443` (local networking is allowed).
 
+## iPhone Duo
+
+The workspace uses `NavigationSplitView`: one pane on a compact width, including the Duo outer display, and projects, sessions, and the session side by side on a regular width inner display. The app supports portrait and landscape. Toolbar items use a symbol and a title so the system can place them on the vertical bar. When the fold is active, the transcript and the composer stay on opposite sides of the hinge.
+
+A Debug build launched with `-DanmoPreview` shows a local sample workspace without pairing. Use that to check layout on the iPhone Duo simulator.
+
 ## Test
 
 ```bash

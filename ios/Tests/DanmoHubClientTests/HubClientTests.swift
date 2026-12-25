@@ -68,6 +68,29 @@ final class HubClientTests: XCTestCase {
         }
     }
 
+    func testFoldSplitKeepsPanesOffAVerticalHinge() {
+        let split = FoldSplitLayout.split(
+            size: CGSize(width: 800, height: 600),
+            division: CGRect(x: 380, y: 0, width: 40, height: 600)
+        )
+        XCTAssertEqual(split.axis, .vertical)
+        XCTAssertEqual(split.primary.width, 380)
+        XCTAssertEqual(split.gap.width, 40)
+        XCTAssertEqual(split.secondary.minX, 420)
+        XCTAssertEqual(split.secondary.width, 380)
+    }
+
+    func testFoldSplitStacksPanesAroundAHorizontalHinge() {
+        let split = FoldSplitLayout.split(
+            size: CGSize(width: 400, height: 800),
+            division: CGRect(x: 0, y: 380, width: 400, height: 40)
+        )
+        XCTAssertEqual(split.axis, .horizontal)
+        XCTAssertEqual(split.primary.height, 380)
+        XCTAssertEqual(split.secondary.minY, 420)
+        XCTAssertEqual(split.secondary.height, 380)
+    }
+
     func testDecidedApprovalDropsFromPending() {
         let items = [
             TimelineItem(

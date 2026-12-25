@@ -43,6 +43,8 @@ struct PairView: View {
                 }
             }
             .navigationTitle("Danmo")
+            .frame(maxWidth: 640)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }

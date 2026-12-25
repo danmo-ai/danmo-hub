@@ -6,7 +6,7 @@ struct RootView: View {
     var body: some View {
         Group {
             if model.paired {
-                ProjectListView()
+                WorkspaceView()
             } else {
                 PairView()
             }

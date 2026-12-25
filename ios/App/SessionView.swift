@@ -5,6 +5,36 @@ struct SessionView: View {
     let session: HubSession
 
     var body: some View {
+        FoldAvoidingSession {
+            transcript
+        } controls: {
+            VStack(spacing: 0) {
+                PendingBar()
+                composer
+            }
+        }
+        .navigationTitle(session.displayTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if model.timeline.working {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        Task { await model.stop() }
+                    } label: {
+                        Label("停止", systemImage: "stop.fill")
+                    }
+                }
+            }
+        }
+        .task(id: session.id) {
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-DanmoPreview") { return }
+            #endif
+            await model.openSession(session)
+        }
+    }
+
+    private var transcript: some View {
         VStack(spacing: 0) {
             if model.offline {
                 Text("电脑离线")
@@ -29,6 +59,8 @@ struct SessionView: View {
                         }
                     }
                     .padding()
+                    .frame(maxWidth: 760)
+                    .frame(maxWidth: .infinity)
                 }
                 .onChange(of: model.timeline.rows.count) { _, _ in
                     if let last = model.timeline.rows.last {
@@ -36,20 +68,7 @@ struct SessionView: View {
                     }
                 }
             }
-            PendingBar()
-            composer
         }
-        .navigationTitle(session.displayTitle)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if model.timeline.working {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("停止") { Task { await model.stop() } }
-                }
-            }
-        }
-        .task { await model.openSession(session) }
-        .onDisappear { model.leaveSession() }
     }
 
     private var composer: some View {
@@ -57,13 +76,16 @@ struct SessionView: View {
             TextField("发给电脑上的 Agent…", text: $model.draft, axis: .vertical)
                 .textFieldStyle(.roundedBorder)
                 .lineLimit(1...5)
-            Button("发送") {
+            Button {
                 Task { await model.send() }
+            } label: {
+                Label("发送", systemImage: "arrow.up.circle.fill")
             }
             .buttonStyle(.borderedProminent)
             .disabled(model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || model.busy)
         }
         .padding()
+        .frame(maxWidth: .infinity)
         .background(.bar)
     }
 }

@@ -8,6 +8,8 @@ final class AppModel: ObservableObject {
     @Published var deviceId = ""
     @Published var projects: [HubProject] = []
     @Published var sessions: [HubSession] = []
+    @Published var selectedProjectID: String?
+    @Published var selectedSessionID: String?
     @Published var selectedProject: HubProject?
     @Published var selectedSession: HubSession?
     @Published var timeline = TimelineSnapshot()
@@ -31,6 +33,11 @@ final class AppModel: ObservableObject {
             hubURLText = saved.hub
             paired = true
         }
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-DanmoPreview") {
+            installPreview()
+        }
+        #endif
     }
 
     var client: HubClient? {
@@ -64,6 +71,8 @@ final class AppModel: ObservableObject {
         paired = false
         projects = []
         sessions = []
+        selectedProjectID = nil
+        selectedSessionID = nil
         selectedProject = nil
         selectedSession = nil
         timeline = TimelineSnapshot()
@@ -84,7 +93,12 @@ final class AppModel: ObservableObject {
 
     func openProject(_ project: HubProject) async {
         selectedProject = project
-        selectedSession = nil
+        selectedProjectID = project.id
+        if selectedSession?.projectId != project.id {
+            selectedSessionID = nil
+            selectedSession = nil
+            timeline = TimelineSnapshot()
+        }
         await loadSessions()
     }
 
@@ -104,6 +118,7 @@ final class AppModel: ObservableObject {
         do {
             let session = try await client.createSession(projectId: project.id, title: "新会话")
             sessions.insert(session, at: 0)
+            selectedSessionID = session.id
             await openSession(session)
         } catch {
             handle(error)
@@ -113,6 +128,7 @@ final class AppModel: ObservableObject {
     func openSession(_ session: HubSession) async {
         streamTask?.cancel()
         selectedSession = session
+        selectedSessionID = session.id
         items = []
         decided = []
         resolvedAsks = []
@@ -224,6 +240,43 @@ final class AppModel: ObservableObject {
     private func publishTimeline() {
         timeline = TimelineProjection.snapshot(items: items, decided: decided, resolvedAsks: resolvedAsks)
     }
+
+    #if DEBUG
+    private func installPreview() {
+        paired = true
+        let project = HubProject(id: "preview-project", name: "Danmo Work", directory: "/Users/danmo/work")
+        let session = HubSession(id: "preview-session", title: "适配 iPhone Duo", status: "running", projectId: project.id)
+        projects = [project]
+        sessions = [session]
+        selectedProject = project
+        selectedProjectID = project.id
+        selectedSession = session
+        selectedSessionID = session.id
+        timeline = TimelineSnapshot(
+            rows: [
+                .message(id: "u1", role: .user, text: "把会话界面适配到 iPhone Duo 的内外屏。"),
+                .thinking(id: "t1", text: "外屏保持单栏，内屏并排显示项目、会话和内容。", running: false),
+                .message(id: "a1", role: .agent, text: "折叠时，对话和输入区会分到折痕两侧。"),
+                .approval(
+                    id: "ap1",
+                    approvalId: "preview-approval",
+                    payload: .object(["reason": .string("dangerous_command"), "description": .string("运行检查命令")]),
+                    decided: false
+                ),
+            ],
+            pendingApprovals: [
+                .approval(
+                    id: "ap1",
+                    approvalId: "preview-approval",
+                    payload: .object(["reason": .string("dangerous_command"), "description": .string("运行检查命令")]),
+                    decided: false
+                ),
+            ],
+            working: true,
+            activeTurnId: "preview-turn"
+        )
+    }
+    #endif
 
     private func handle(_ error: Error) {
         if let hub = error as? HubClientError {
